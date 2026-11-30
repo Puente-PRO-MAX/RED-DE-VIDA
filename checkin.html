@@ -3,53 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Check-in diario</title>
+  <title>Check-in diario · Red de Vida</title>
+  <link rel="stylesheet" href="estilos.css">
   <link rel="stylesheet" href="checkin.css">
 </head>
 <body>
+  <header>
+    <a href="index.html"><img class="logo" src="imagenes/logo.png" alt="Red de Vida - Inicio"></a>
+    <div class="titulo-app">RED DE VIDA</div>
+    <nav aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="musica.html">Música</a>
+      <a href="arte.html">Arte</a>
+      <a href="meditacion.html">Meditación</a>
+      <a href="match.html">Match</a>
+      <a href="checkin.html" class="activo" aria-current="page">Check-in</a>
+      <a href="perfil-usuario.html">Perfil</a>
+    </nav>
+    <div class="iconos">
+      <a href="index.html#ayuda"><img src="imagenes/ayuda.png" alt="Ayuda"></a>
+      <a href="index.html#ajustes"><img src="imagenes/ajustes.png" alt="Ajustes"></a>
+    </div>
+  </header>
 
-  <main>
-    <header>
+  <main class="checkin-main">
+    <div class="checkin-header">
       <h1>¿Cómo te sentís hoy?</h1>
-    </header>
+    </div>
 
-    <form>
-      <section>
-        <label>
-          <input type="radio" name="animo">
+    <section class="checkin-form">
+      <section class="checkin-options" aria-label="Elegí cómo venís hoy">
+        <label class="checkin-option">
+          <input type="radio" name="animo" value="triste">
           <span class="emoji">😭</span>
-          Muy triste
+          Hecho/a pelota
         </label>
 
-        <label>
-          <input type="radio" name="animo">
+        <label class="checkin-option">
+          <input type="radio" name="animo" value="triste">
           <span class="emoji">😔</span>
-          Algo triste
+          Medio bajón
         </label>
 
-        <label>
-          <input type="radio" name="animo">
+        <label class="checkin-option">
+          <input type="radio" name="animo" value="neutral">
           <span class="emoji">😐</span>
-          Neutral
+          Ni fu ni fa
         </label>
 
-        <label>
-          <input type="radio" name="animo">
+        <label class="checkin-option">
+          <input type="radio" name="animo" value="bien">
           <span class="emoji">🙂</span>
-          Bien
+          Todo bien
         </label>
 
-        <label>
-          <input type="radio" name="animo">
+        <label class="checkin-option">
+          <input type="radio" name="animo" value="feliz">
           <span class="emoji">😄</span>
-          Muy bien
+          De diez
         </label>
       </section>
 
-      <button type="submit">Continuar</button>
-    </form>
+      <p class="checkin-feedback">La selección es solo visual y todavía no se guarda.</p>
+    </section>
   </main>
-
 </body>
 </html>
-
