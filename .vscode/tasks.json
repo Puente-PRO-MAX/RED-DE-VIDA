@@ -24,7 +24,7 @@
                 ],
                 "background": {
                     "activeOnStart": true,
-                    "beginsPattern": "^Servidor Red de Vida listo en",
+                    "beginsPattern": "^Red de Vida SQLite listo en",
                     "endsPattern": "^Servidor detenido$"
                 }
             }
