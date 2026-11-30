@@ -31,16 +31,16 @@
       <h1>¿Cómo te sentís hoy?</h1>
     </div>
 
-    <section class="checkin-form">
+    <form id="checkin-form" class="checkin-form" action="/checkin" method="post">
       <section class="checkin-options" aria-label="Elegí cómo venís hoy">
         <label class="checkin-option">
-          <input type="radio" name="animo" value="triste">
+          <input type="radio" name="animo" value="agotado" required>
           <span class="emoji">😭</span>
           Hecho/a pelota
         </label>
 
         <label class="checkin-option">
-          <input type="radio" name="animo" value="triste">
+          <input type="radio" name="animo" value="bajon">
           <span class="emoji">😔</span>
           Medio bajón
         </label>
@@ -64,8 +64,9 @@
         </label>
       </section>
 
-      <p class="checkin-feedback">La selección es solo visual y todavía no se guarda.</p>
-    </section>
+      <button type="submit">Guardar y ver mi perfil</button>
+      <p class="checkin-feedback">El registro se guarda en la base local de esta computadora.</p>
+    </form>
   </main>
 </body>
 </html>
