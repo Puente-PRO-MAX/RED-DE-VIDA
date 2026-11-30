@@ -52,6 +52,7 @@ $contentTypes = @{
     ".html" = "text/html; charset=utf-8"
     ".mp3"  = "audio/mpeg"
     ".png"  = "image/png"
+    ".svg"  = "image/svg+xml"
     ".wav"  = "audio/wav"
 }
 
