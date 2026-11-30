@@ -46,7 +46,6 @@
                         src="/preview?id=1557745322"
                         aria-label="Reproducir vista previa de Duvet de bôa"></audio>
                     <span class="audio-preview">Vista previa oficial · 30 segundos</span>
-                    <p class="audio-mensaje" role="status" aria-live="polite" hidden></p>
                     <a class="enlace-musica" href="https://www.deezer.com/es/track/1557745322"
                         target="_blank" rel="noopener noreferrer">Escuchar en Deezer</a>
                 </div>
@@ -61,7 +60,6 @@
                         src="/preview?id=2238153377"
                         aria-label="Reproducir vista previa de From The Start de Laufey"></audio>
                     <span class="audio-preview">Vista previa oficial · 30 segundos</span>
-                    <p class="audio-mensaje" role="status" aria-live="polite" hidden></p>
                     <a class="enlace-musica" href="https://www.deezer.com/es/track/2238153377"
                         target="_blank" rel="noopener noreferrer">Escuchar en Deezer</a>
                 </div>
@@ -76,7 +74,6 @@
                         src="/preview?id=2813262722"
                         aria-label="Reproducir vista previa de Dramamine de Flawed Mangoes"></audio>
                     <span class="audio-preview">Vista previa oficial · 30 segundos</span>
-                    <p class="audio-mensaje" role="status" aria-live="polite" hidden></p>
                     <a class="enlace-musica" href="https://www.deezer.com/es/track/2813262722"
                         target="_blank" rel="noopener noreferrer">Escuchar en Deezer</a>
                 </div>
@@ -91,24 +88,13 @@
                         src="/preview?id=3886148671"
                         aria-label="Reproducir vista previa de Moon de Siggerr"></audio>
                     <span class="audio-preview">Vista previa oficial · 30 segundos</span>
-                    <p class="audio-mensaje" role="status" aria-live="polite" hidden></p>
                     <a class="enlace-musica" href="https://www.deezer.com/es/track/3886148671"
                         target="_blank" rel="noopener noreferrer">Escuchar en Deezer</a>
                 </div>
             </div>
         </article>
     </div>
-    <script>
-        document.querySelectorAll(".controles audio").forEach((reproductor) => {
-            reproductor.addEventListener("error", () => {
-                const mensaje = reproductor.parentElement.querySelector(".audio-mensaje");
-                mensaje.textContent = window.location.protocol === "file:"
-                    ? "Abre el proyecto con F5 para cargar la muestra. También puedes escuchar la canción completa en Deezer."
-                    : "No se pudo cargar la muestra. Comprueba tu conexión y que el servidor de F5 siga activo.";
-                mensaje.hidden = false;
-            });
-        });
-    </script>
+    <p class="audio-preview">Si la muestra no carga, probá el enlace a Deezer.</p>
 </main>
 
 <div class="modal" id="ayuda">

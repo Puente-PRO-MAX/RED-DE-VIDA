@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap");
-
 :root {
   --green: #67a66f;
   --green-dark: #2f6552;
@@ -646,4 +644,63 @@ body {
   .dialogo__campo textarea {
     transition: none;
   }
+}
+
+:root {
+  --green: #6f9b68;
+  --green-dark: #4b7047;
+  --green-soft: #edf2e9;
+  --ink: #222;
+  --muted: #555;
+  --line: #bbb;
+  --surface: #fff;
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  background-image: none !important;
+}
+
+body {
+  background: #f3f3f3;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+.site-header {
+  position: static;
+  background: #385b3d;
+}
+
+h1,
+h2,
+h3,
+button,
+.site-header__titulo,
+.site-header__nav a,
+.tarjeta-dia__dia,
+.boton {
+  font-family: Arial, sans-serif;
+  letter-spacing: normal;
+}
+
+.encabezado,
+.tarjeta-dia,
+.dialogo,
+.boton {
+  border-radius: 6px;
+}
+
+.tarjeta-dia {
+  cursor: default;
+}
+
+.tarjeta-dia:hover,
+.tarjeta-dia:focus-visible {
+  transform: none;
 }

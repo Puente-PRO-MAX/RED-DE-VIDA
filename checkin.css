@@ -91,6 +91,39 @@
   }
 }
 
+.checkin-main,
+.checkin-option {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.checkin-main {
+  background: #fff;
+  border-color: #bbb;
+}
+
+.checkin-header {
+  background: #e7eee5;
+  color: #222;
+}
+
+.checkin-header h1,
+.checkin-option,
+.checkin-form {
+  font-family: Arial, sans-serif;
+  letter-spacing: normal;
+}
+
+.checkin-option {
+  background: #fff;
+  border-color: #bbb;
+  transition: none;
+}
+
+.checkin-feedback {
+  color: #555;
+}
+
 @media (min-width: 1024px) {
   .checkin-main {
     width: min(100% - 72px, 1160px);

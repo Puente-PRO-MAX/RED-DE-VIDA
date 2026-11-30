@@ -31,7 +31,7 @@
       <h1>¿Cómo te sentís hoy?</h1>
     </div>
 
-    <form id="checkin-form">
+    <section class="checkin-form">
       <section class="checkin-options" aria-label="Elegí cómo venís hoy">
         <label class="checkin-option">
           <input type="radio" name="animo" value="triste">
@@ -64,44 +64,8 @@
         </label>
       </section>
 
-      <p class="checkin-feedback" id="checkin-feedback" role="status" aria-live="polite"></p>
-      <button type="submit">Guardar y chusmear mi perfil</button>
-    </form>
+      <p class="checkin-feedback">La selección es solo visual y todavía no se guarda.</p>
+    </section>
   </main>
-
-  <script>
-    const form = document.getElementById("checkin-form");
-    const feedback = document.getElementById("checkin-feedback");
-    const moodsKey = "red-de-vida:estado-hud:v1";
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const selectedMood = form.querySelector('input[name="animo"]:checked');
-      if (!selectedMood) {
-        feedback.textContent = "Elegí cómo venís y seguimos.";
-        return;
-      }
-
-      const now = new Date();
-      const month = String(now.getMonth() + 1).padStart(2, "0");
-      const day = String(now.getDate()).padStart(2, "0");
-      const todayKey = `${now.getFullYear()}-${month}-${day}`;
-
-      try {
-        const stored = localStorage.getItem(moodsKey);
-        const entries = stored ? JSON.parse(stored) : {};
-        if (!entries || typeof entries !== "object" || Array.isArray(entries)) {
-          throw new Error("Los registros guardados no tienen el formato esperado.");
-        }
-        entries[todayKey] = selectedMood.value;
-        localStorage.setItem(moodsKey, JSON.stringify(entries));
-      } catch {
-        feedback.textContent = "Uy, no se pudo guardar. Revisá el almacenamiento del navegador y probá de nuevo.";
-        return;
-      }
-
-      window.location.href = "perfil-usuario.html";
-    });
-  </script>
 </body>
 </html>
