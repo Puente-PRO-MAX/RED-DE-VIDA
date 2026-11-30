@@ -1,8 +1,7 @@
-![Auto Assign](https://github.com/Puente-PRO-MAX/demo-repository/actions/workflows/auto-assign.yml/badge.svg)
+# Red de Vida
 
-![Proof HTML](https://github.com/Puente-PRO-MAX/demo-repository/actions/workflows/proof-html.yml/badge.svg)
+Sitio hecho con HTML y CSS. Abre `index.html` para empezar.
 
-# Welcome to your organization's demo respository
-This code repository (or "repo") is designed to demonstrate the best GitHub has to offer with the least amount of noise.
+El check-in y el perfil son páginas de ejemplo. No guardan datos porque el proyecto no usa JavaScript.
 
-The repo includes an `index.html` file (so it can render a web page), two GitHub Actions workflows, and a CSS stylesheet dependency.
+La sección de música usa el reproductor del navegador. Para las muestras, abre el proyecto con la tarea de VS Code "Servidor Red de Vida".

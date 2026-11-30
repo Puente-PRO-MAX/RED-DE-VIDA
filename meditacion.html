@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1280, initial-scale=1">
+    <title>Meditación - Red de Vida</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+    <a href="index.html"><img class="logo" src="imagenes/logo.png" alt="Red de Vida - Inicio"></a>
+    <div class="titulo-app">RED DE VIDA</div>
+    <nav aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="musica.html">Música</a>
+        <a href="arte.html">Arte</a>
+        <a href="meditacion.html" class="activo" aria-current="page">Meditación</a>
+        <a href="match.html">Match</a>
+        <a href="checkin.html">Check-in</a>
+        <a href="perfil-usuario.html">Perfil</a>
+    </nav>
+    <div class="iconos">
+        <a href="#ayuda"><img src="imagenes/ayuda.png" alt="Ayuda"></a>
+        <a href="#ajustes"><img src="imagenes/ajustes.png" alt="Ajustes"></a>
+    </div>
+</header>
+<main>
+    <h1 class="pagina">Pequeños pasos, a tu manera</h1>
+    <div class="obj-lista">
+        <div class="obj principal">No hace falta volverse gurú ni arreglar toda tu vida de un saque. Probá lo que te sirva, sin presión.</div>
+        <input type="checkbox" id="o1" class="chk">
+        <label for="o1" class="obj">Respirá cinco minutos y enfocáte en el aire. Si te distraés, no pasa nada: volvés y listo.</label>
+        <input type="checkbox" id="o2" class="chk">
+        <label for="o2" class="obj">Sacate cosas de adentro: escribí o hablá con alguien de confianza, sin bardearte por lo que sentís.</label>
+        <input type="checkbox" id="o3" class="chk">
+        <label for="o3" class="obj">Antes de dormir, repasá el día. Si fue una mierda, mañana es otra chance.</label>
+    </div>
+    <p class="nota">Un paso a la vez. No te presiones al pedo: con intentarlo ya cuenta.</p>
+</main>
+
+<div class="modal" id="ayuda">
+    <a class="fondo" href="#" aria-label="Cerrar"></a>
+    <div class="modal-caja">
+        <h2>Ayuda</h2>
+        <p>Elegí lo que te sirva: crear algo, escuchar música o tomarte un respiro. No hay que hacerlo perfecto.</p>
+        <a href="#">Cerrar</a>
+    </div>
+</div>
+
+<div class="modal" id="ajustes">
+    <a class="fondo" href="#" aria-label="Cerrar"></a>
+    <div class="modal-caja">
+        <h2>Ajustes</h2>
+        <p>Podés editar tu perfil cuando te pinte.</p>
+        <a href="#">Cerrar</a>
+    </div>
+</div>
+
+</body>
+
+</html>
