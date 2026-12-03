@@ -31,7 +31,7 @@
       <h1>¿Cómo te sentís hoy?</h1>
     </div>
 
-    <form id="checkin-form" class="checkin-form" action="/checkin" method="post">
+    <form id="checkin-form">
       <section class="checkin-options" aria-label="Elegí cómo venís hoy">
         <label class="checkin-option">
           <input type="radio" name="animo" value="agotado" required>
@@ -64,9 +64,38 @@
         </label>
       </section>
 
-      <button type="submit">Guardar y ver mi perfil</button>
-      <p class="checkin-feedback">El registro se guarda en la base local de esta computadora.</p>
+      <p class="checkin-feedback" id="checkin-feedback" role="status" aria-live="polite"></p>
+      <button type="submit">Guardar y chusmear mi perfil</button>
     </form>
   </main>
+
+  <script src="database.js"></script>
+  <script>
+    const form = document.getElementById("checkin-form");
+    const feedback = document.getElementById("checkin-feedback");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const selectedMood = form.querySelector('input[name="animo"]:checked');
+      if (!selectedMood) {
+        feedback.textContent = "Elegí cómo venís y seguimos.";
+        return;
+      }
+
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const todayKey = `${now.getFullYear()}-${month}-${day}`;
+
+      try {
+        await window.redVidaDatabase.saveCheckin(todayKey, selectedMood.value);
+      } catch (error) {
+        feedback.textContent = `No se pudo guardar en la base de datos. ${error.message}`;
+        return;
+      }
+
+      window.location.href = "perfil-usuario.html";
+    });
+  </script>
 </body>
 </html>

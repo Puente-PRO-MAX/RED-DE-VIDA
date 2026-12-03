@@ -9,6 +9,9 @@ $existingResponse = $null
 try {
     $existingResponse = $probe.GetResponse()
 } catch [System.Net.WebException] {
+    if ($_.Exception.Status -eq [System.Net.WebExceptionStatus]::ProtocolError) {
+        throw "El puerto 5500 ya está ocupado por un servidor que no ofrece la base de datos."
+    }
     if ($_.Exception.Status -ne [System.Net.WebExceptionStatus]::ConnectFailure -and
         $_.Exception.Status -ne [System.Net.WebExceptionStatus]::Timeout) {
         throw
@@ -25,7 +28,7 @@ if ($existingResponse) {
     }
 
     if ($existingPage -notmatch "Red de Vida SQLite listo") {
-        throw "El puerto 5500 ya está ocupado por un servidor que no ofrece la base SQLite. Detén ese servidor y vuelve a iniciar F5."
+        throw "El puerto 5500 ya está ocupado por un servidor que no ofrece la base de datos."
     }
 
     Write-Output "Red de Vida SQLite listo en http://localhost:5500/"
@@ -40,7 +43,19 @@ $databaseDirectory = Join-Path $root "data"
 New-Item -ItemType Directory -Force -Path $databaseDirectory | Out-Null
 $databasePath = Join-Path $databaseDirectory "red-de-vida.db"
 $schema = [System.IO.File]::ReadAllText((Join-Path $root "database\schema.sql"))
-[SqliteNative]::Execute($databasePath, $schema)
+$existingCheckins = [SqliteNative]::Query($databasePath, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'checkins';")
+if ($existingCheckins.Count -gt 0 -and $existingCheckins[0][0] -notmatch "'ansioso'") {
+    [SqliteNative]::Execute($databasePath, "ALTER TABLE checkins RENAME TO checkins_legacy;")
+    [SqliteNative]::Execute($databasePath, $schema)
+    [SqliteNative]::Execute($databasePath, @"
+INSERT OR IGNORE INTO checkins(day, mood, updated_at)
+SELECT day, CASE mood WHEN 'triste' THEN 'bajon' ELSE mood END, updated_at
+FROM checkins_legacy;
+DROP TABLE checkins_legacy;
+"@)
+} else {
+    [SqliteNative]::Execute($databasePath, $schema)
+}
 
 $listener = [System.Net.HttpListener]::new()
 $listener.Prefixes.Add("http://localhost:5500/")
@@ -50,25 +65,11 @@ Write-Output "Red de Vida SQLite listo en http://localhost:5500/"
 $contentTypes = @{
     ".css"  = "text/css; charset=utf-8"
     ".html" = "text/html; charset=utf-8"
+    ".js"   = "application/javascript; charset=utf-8"
     ".mp3"  = "audio/mpeg"
     ".png"  = "image/png"
     ".svg"  = "image/svg+xml"
     ".wav"  = "audio/wav"
-}
-
-function Send-Bytes {
-    param(
-        [System.Net.HttpListenerResponse]$Response,
-        [int]$StatusCode,
-        [string]$ContentType,
-        [byte[]]$Bytes
-    )
-
-    $Response.StatusCode = $StatusCode
-    $Response.ContentType = $ContentType
-    $Response.ContentLength64 = $Bytes.Length
-    $Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
-    $Response.Close()
 }
 
 function Send-Text {
@@ -79,65 +80,149 @@ function Send-Text {
         [string]$Text
     )
 
-    Send-Bytes $Response $StatusCode $ContentType ([System.Text.Encoding]::UTF8.GetBytes($Text))
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
+    $Response.StatusCode = $StatusCode
+    $Response.ContentType = $ContentType
+    $Response.ContentLength64 = $bytes.Length
+    $Response.OutputStream.Write($bytes, 0, $bytes.Length)
+    $Response.Close()
 }
 
-function Get-ProfilePage {
+function Send-Json {
     param(
-        [string]$DatabasePath,
-        [string]$Root
+        [System.Net.HttpListenerResponse]$Response,
+        [int]$StatusCode,
+        [object]$Value
     )
 
-    $culture = [System.Globalization.CultureInfo]::InvariantCulture
-    $today = (Get-Date).Date
-    $daysSinceMonday = (([int]$today.DayOfWeek + 6) % 7)
-    $monday = $today.AddDays(-$daysSinceMonday)
-    $nextMonday = $monday.AddDays(7)
-    $start = $monday.ToString("yyyy-MM-dd", $culture)
-    $end = $nextMonday.ToString("yyyy-MM-dd", $culture)
-    $sql = "SELECT day, mood FROM checkins WHERE day >= '$start' AND day < '$end';"
-    $rows = [SqliteNative]::Query($DatabasePath, $sql)
-    $entries = @{}
-    foreach ($row in $rows) {
-        $entries[$row[0]] = $row[1]
+    Send-Text $Response $StatusCode "application/json; charset=utf-8" (ConvertTo-Json -InputObject $Value -Depth 6 -Compress)
+}
+
+function Read-JsonBody {
+    param([System.Net.HttpListenerRequest]$Request)
+
+    if ($Request.ContentLength64 -gt 16384) {
+        throw [System.ArgumentException]::new("El formulario es demasiado grande.")
+    }
+    if ($Request.ContentType -notmatch "^application/json(?:\s*;|$)") {
+        throw [System.ArgumentException]::new("El formato del formulario no es válido.")
     }
 
-    $days = @("Domingo", "Lunes", "Martes", "Mi&eacute;rcoles", "Jueves", "Viernes", "Sabado")
-    $moods = @{
-        "agotado" = @{ Emoji = "&#128557;"; Label = "Hecho/a pelota" }
-        "bajon"   = @{ Emoji = "&#128532;"; Label = "Medio bajon" }
-        "neutral" = @{ Emoji = "&#128528;"; Label = "Ni fu ni fa" }
-        "bien"    = @{ Emoji = "&#128578;"; Label = "Todo bien" }
-        "feliz"   = @{ Emoji = "&#128516;"; Label = "De diez" }
+    $reader = [System.IO.StreamReader]::new($Request.InputStream, [System.Text.Encoding]::UTF8)
+    try {
+        $body = $reader.ReadToEnd()
+    } finally {
+        $reader.Dispose()
     }
-    $cards = New-Object System.Collections.Generic.List[string]
+    try {
+        return ConvertFrom-Json -InputObject $body -ErrorAction Stop
+    } catch {
+        throw [System.ArgumentException]::new("El contenido JSON no es válido.")
+    }
+}
 
-    for ($index = 0; $index -lt 7; $index++) {
-        $date = $monday.AddDays($index)
-        $dayKey = $date.ToString("yyyy-MM-dd", $culture)
-        $dayName = $days[[int]$date.DayOfWeek]
-        if ($entries.ContainsKey($dayKey)) {
-            $mood = $moods[$entries[$dayKey]]
-            if (-not $mood) {
-                throw "La base contiene un estado de animo desconocido."
-            }
-            $emoji = $mood.Emoji
-            $status = $mood.Label
-        } else {
-            $emoji = "&#183;"
-            $status = "Sin registro"
-        }
+function Get-StringField {
+    param(
+        [object]$Object,
+        [string]$Name,
+        [int]$MaximumLength
+    )
 
-        $cards.Add("<article class=`"tarjeta-dia`"><h2 class=`"tarjeta-dia__dia`">$dayName</h2><span class=`"tarjeta-dia__emoji`" aria-hidden=`"true`">$emoji</span><p class=`"tarjeta-dia__estado`">$status</p></article>")
+    $property = $Object.PSObject.Properties[$Name]
+    if (-not $property -or $property.Value -isnot [string]) {
+        throw [System.ArgumentException]::new("El campo '$Name' no es válido.")
+    }
+    $value = $property.Value.Trim()
+    if ($value.Length -gt $MaximumLength) {
+        throw [System.ArgumentException]::new("El campo '$Name' supera el largo permitido.")
+    }
+    return $value
+}
+
+function Escape-SqlValue {
+    param([string]$Value)
+    return $Value.Replace("'", "''")
+}
+
+function Normalize-Mood {
+    param([string]$Mood)
+    if ($Mood -eq "triste") {
+        $Mood = "bajon"
+    }
+    $allowed = @("agotado", "bajon", "neutral", "bien", "feliz", "ansioso")
+    if ($allowed -notcontains $Mood) {
+        throw [System.ArgumentException]::new("El estado de ánimo no es válido.")
+    }
+    return $Mood
+}
+
+function Get-ApplicationState {
+    param([string]$DatabasePath)
+
+    $profile = @{ avatar = ""; name = ""; description = "" }
+    $profileRows = [SqliteNative]::Query($DatabasePath, "SELECT avatar, name, description FROM profile WHERE id = 1;")
+    if ($profileRows.Count -gt 0) {
+        $profile.avatar = $profileRows[0][0]
+        $profile.name = $profileRows[0][1]
+        $profile.description = $profileRows[0][2]
     }
 
-    $profilePath = Join-Path $Root "perfil-usuario.html"
-    $html = [System.IO.File]::ReadAllText($profilePath)
-    $marker = "<!-- CHECKIN_HISTORY -->"
-    if (-not $html.Contains($marker)) {
-        throw "No se encontro el marcador de registros en perfil-usuario.html."
+    $checkins = @{}
+    foreach ($row in [SqliteNative]::Query($DatabasePath, "SELECT day, mood FROM checkins;")) {
+        $checkins[$row[0]] = $row[1]
     }
-    return $html.Replace($marker, [string]::Join([Environment]::NewLine, $cards))
+
+    $meditation = @{}
+    foreach ($row in [SqliteNative]::Query($DatabasePath, "SELECT step_id, completed FROM meditation_steps;")) {
+        $meditation[$row[0]] = ($row[1] -eq "1")
+    }
+
+    return @{ profile = $profile; checkins = $checkins; meditation = $meditation }
+}
+
+function Save-Profile {
+    param(
+        [string]$DatabasePath,
+        [object]$Profile,
+        [bool]$OnlyIfMissing = $false
+    )
+
+    $avatar = Escape-SqlValue (Get-StringField $Profile "avatar" 4)
+    $name = Escape-SqlValue (Get-StringField $Profile "name" 60)
+    $description = Escape-SqlValue (Get-StringField $Profile "description" 180)
+    $updatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK", [System.Globalization.CultureInfo]::InvariantCulture)
+    if ($OnlyIfMissing -and ([SqliteNative]::Query($DatabasePath, "SELECT 1 FROM profile WHERE id = 1;").Count -gt 0)) {
+        return
+    }
+    $sql = "INSERT OR REPLACE INTO profile(id, avatar, name, description, updated_at) VALUES (1, '$avatar', '$name', '$description', '$updatedAt');"
+    [SqliteNative]::Execute($DatabasePath, $sql)
+}
+
+function Save-Checkin {
+    param(
+        [string]$DatabasePath,
+        [string]$Day,
+        [string]$Mood,
+        [bool]$OnlyIfMissing = $false
+    )
+
+    $parsedDay = [datetime]::MinValue
+    $validDay = [datetime]::TryParseExact(
+        $Day,
+        "yyyy-MM-dd",
+        [System.Globalization.CultureInfo]::InvariantCulture,
+        [System.Globalization.DateTimeStyles]::None,
+        [ref]$parsedDay
+    )
+    if (-not $validDay) {
+        throw [System.ArgumentException]::new("La fecha no es válida.")
+    }
+
+    $Mood = Normalize-Mood $Mood
+    $updatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK", [System.Globalization.CultureInfo]::InvariantCulture)
+    $replace = if ($OnlyIfMissing) { "INSERT OR IGNORE" } else { "INSERT OR REPLACE" }
+    $sql = "$replace INTO checkins(day, mood, updated_at) VALUES ('$Day', '$Mood', '$updatedAt');"
+    [SqliteNative]::Execute($DatabasePath, $sql)
 }
 
 while ($listener.IsListening) {
@@ -150,92 +235,67 @@ while ($listener.IsListening) {
 
     if ($relativePath -eq "health") {
         if ($context.Request.HttpMethod -ne "GET") {
-            Send-Text $response 405 "text/plain; charset=utf-8" "Metodo no permitido."
+            Send-Text $response 405 "text/plain; charset=utf-8" "Método no permitido."
             continue
         }
-
         [SqliteNative]::Query($databasePath, "SELECT 1;") | Out-Null
         Send-Text $response 200 "text/plain; charset=utf-8" "Red de Vida SQLite listo"
         continue
     }
 
-    if ($relativePath -eq "checkin") {
-        if ($context.Request.HttpMethod -ne "POST") {
-            Send-Text $response 405 "text/plain; charset=utf-8" "Metodo no permitido."
-            continue
-        }
-        if ($context.Request.ContentLength64 -gt 4096) {
-            Send-Text $response 413 "text/plain; charset=utf-8" "Formulario demasiado grande."
-            continue
-        }
-        if ($context.Request.ContentType -notmatch "^application/x-www-form-urlencoded(?:\s*;|$)") {
-            Send-Text $response 415 "text/plain; charset=utf-8" "Formato de formulario no permitido."
-            continue
-        }
-
-        $reader = [System.IO.StreamReader]::new($context.Request.InputStream, $context.Request.ContentEncoding)
+    if ($relativePath -like "api/*") {
         try {
-            $formBody = $reader.ReadToEnd()
-        } finally {
-            $reader.Dispose()
-        }
-
-        $form = @{}
-        $duplicateField = $false
-        foreach ($pair in $formBody.Split([char]"&")) {
-            $separator = $pair.IndexOf("=")
-            if ($separator -lt 0) {
+            if ($relativePath -eq "api/state" -and $context.Request.HttpMethod -eq "GET") {
+                Send-Json $response 200 (Get-ApplicationState $databasePath)
                 continue
             }
-            $name = [System.Uri]::UnescapeDataString($pair.Substring(0, $separator).Replace("+", " "))
-            $value = [System.Uri]::UnescapeDataString($pair.Substring($separator + 1).Replace("+", " "))
-            if ($form.ContainsKey($name)) {
-                $duplicateField = $true
-                break
+            if ($relativePath -eq "api/profile" -and $context.Request.HttpMethod -eq "POST") {
+                $payload = Read-JsonBody $context.Request
+                Save-Profile $databasePath $payload.profile
+                Send-Json $response 200 @{ ok = $true }
+                continue
             }
-            $form[$name] = $value
-        }
-        if ($duplicateField) {
-            Send-Text $response 400 "text/plain; charset=utf-8" "El formulario contiene campos duplicados."
-            continue
-        }
+            if ($relativePath -eq "api/checkin" -and $context.Request.HttpMethod -eq "POST") {
+                $payload = Read-JsonBody $context.Request
+                $day = Get-StringField $payload "day" 10
+                $mood = Get-StringField $payload "mood" 20
+                Save-Checkin $databasePath $day $mood
+                Send-Json $response 200 @{ ok = $true }
+                continue
+            }
+            if ($relativePath -eq "api/meditation" -and $context.Request.HttpMethod -eq "POST") {
+                $payload = Read-JsonBody $context.Request
+                $stepId = Get-StringField $payload "stepId" 2
+                if (@("o1", "o2", "o3") -notcontains $stepId -or $payload.completed -isnot [bool]) {
+                    throw [System.ArgumentException]::new("La opción de meditación no es válida.")
+                }
+                $updatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK", [System.Globalization.CultureInfo]::InvariantCulture)
+                $completed = if ($payload.completed) { 1 } else { 0 }
+                $sql = "INSERT OR REPLACE INTO meditation_steps(step_id, completed, updated_at) VALUES ('$stepId', $completed, '$updatedAt');"
+                [SqliteNative]::Execute($databasePath, $sql)
+                Send-Json $response 200 @{ ok = $true }
+                continue
+            }
+            if ($relativePath -eq "api/import-legacy" -and $context.Request.HttpMethod -eq "POST") {
+                $payload = Read-JsonBody $context.Request
+                if ($payload.profile) {
+                    Save-Profile $databasePath $payload.profile -OnlyIfMissing $true
+                }
+                if ($payload.checkins) {
+                    foreach ($property in $payload.checkins.PSObject.Properties) {
+                        Save-Checkin $databasePath $property.Name ([string]$property.Value) -OnlyIfMissing $true
+                    }
+                }
+                Send-Json $response 200 @{ ok = $true }
+                continue
+            }
 
-        $allowedMoods = @("agotado", "bajon", "neutral", "bien", "feliz")
-        if (-not $form.ContainsKey("animo") -or $allowedMoods -notcontains $form["animo"]) {
-            Send-Text $response 400 "text/plain; charset=utf-8" "Elige un estado de animo valido."
-            continue
-        }
-
-        $today = (Get-Date).ToString("yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)
-        $updatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK", [System.Globalization.CultureInfo]::InvariantCulture)
-        $moodValue = $form["animo"]
-        $sql = "INSERT OR REPLACE INTO checkins(day, mood, updated_at) VALUES ('$today', '$moodValue', '$updatedAt');"
-        try {
-            [SqliteNative]::Execute($databasePath, $sql)
-        } catch [System.InvalidOperationException] {
-            [Console]::Error.WriteLine("No se pudo guardar el check-in: $($_.Exception.Message)")
-            Send-Text $response 500 "text/plain; charset=utf-8" "No se pudo guardar el check-in."
-            continue
-        }
-
-        $response.StatusCode = 303
-        $response.RedirectLocation = "/perfil-usuario.html"
-        $response.Close()
-        continue
-    }
-
-    if ($relativePath -eq "perfil-usuario.html") {
-        if ($context.Request.HttpMethod -ne "GET") {
-            Send-Text $response 405 "text/plain; charset=utf-8" "Metodo no permitido."
-            continue
-        }
-
-        try {
-            $profile = Get-ProfilePage $databasePath $root
-            Send-Text $response 200 "text/html; charset=utf-8" $profile
-        } catch [System.InvalidOperationException] {
-            [Console]::Error.WriteLine("No se pudo cargar el perfil desde SQLite: $($_.Exception.Message)")
-            Send-Text $response 500 "text/plain; charset=utf-8" "No se pudo cargar el perfil."
+            Send-Json $response 404 @{ error = "No se encontró la ruta solicitada." }
+        } catch [System.ArgumentException] {
+            Send-Json $response 400 @{ error = $_.Exception.Message }
+        } catch {
+            [Console]::Error.WriteLine("Error de base de datos en ${relativePath}: $($_.Exception.Message)")
+            Send-Json $response 500 @{ error = "No se pudieron guardar o cargar los datos." }
         }
         continue
     }
@@ -271,7 +331,8 @@ while ($listener.IsListening) {
         $contentType = "audio/mpeg"
         $response.Headers.Add("Cache-Control", "no-store")
     } else {
-        if ($relativePath -match "(^|[\\/])data([\\/]|$)" -or $relativePath -match "(^|[\\/])\.(git|vscode)([\\/]|$)") {
+        if ($relativePath -match "(^|[\\/])data([\\/]|$)" -or
+            $relativePath -match "(^|[\\/])\.(git|vscode)([\\/]|$)") {
             $response.StatusCode = 404
             $response.Close()
             continue
