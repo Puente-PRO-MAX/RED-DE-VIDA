@@ -37,6 +37,7 @@
         <label for="o3" class="obj">Antes de dormir, repasá el día. Si fue una mierda, mañana es otra chance.</label>
     </div>
     <p class="nota">Un paso a la vez. No te presiones al pedo: con intentarlo ya cuenta.</p>
+    <p class="nota" id="meditation-feedback" role="status" aria-live="polite"></p>
 </main>
 
 <div class="modal" id="ayuda">
@@ -56,6 +57,38 @@
         <a href="#">Cerrar</a>
     </div>
 </div>
+
+<script src="database.js"></script>
+<script>
+    const meditationFeedback = document.getElementById("meditation-feedback");
+    const meditationSteps = document.querySelectorAll(".obj-lista input[type='checkbox']");
+
+    async function loadMeditationSteps() {
+        try {
+            const state = await window.redVidaDatabase.getState();
+            meditationSteps.forEach((step) => {
+                step.checked = state.meditation[step.id] === true;
+            });
+        } catch (error) {
+            meditationFeedback.textContent = `No se pudieron cargar los datos guardados. ${error.message}`;
+        }
+    }
+
+    meditationSteps.forEach((step) => {
+        step.addEventListener("change", async () => {
+            const completed = step.checked;
+            try {
+                await window.redVidaDatabase.saveMeditation(step.id, completed);
+                meditationFeedback.textContent = "Se guardó automáticamente en esta computadora.";
+            } catch (error) {
+                step.checked = !completed;
+                meditationFeedback.textContent = `No se pudo guardar en la base de datos. ${error.message}`;
+            }
+        });
+    });
+
+    loadMeditationSteps();
+</script>
 
 </body>
 
