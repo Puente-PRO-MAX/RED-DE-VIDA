@@ -74,6 +74,10 @@
     const form = document.getElementById("checkin-form");
     const feedback = document.getElementById("checkin-feedback");
 
+    if (window.redVidaDatabase.usesBrowserStorage) {
+      feedback.textContent = "En esta versión, los datos se guardan en este navegador y dispositivo.";
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const selectedMood = form.querySelector('input[name="animo"]:checked');
