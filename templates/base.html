@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Red de Vida{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+
+<body>
+    <header>
+        <a href="{{ url_for('index') }}"><img class="logo" src="{{ url_for('static', filename='img/logo.png') }}"
+                alt="Red de Vida - Inicio"></a>
+        <div class="titulo-app">RED DE VIDA</div>
+        <nav>
+            {% for item in nav %}
+            <a href="{{ url_for(item.endpoint) }}" {% if request.endpoint == item.endpoint %}class="activo" {% endif %}>{{ item.texto }}</a>
+            {% endfor %}
+        </nav>
+        <div class="iconos">
+            <a href="#ayuda"><img src="{{ url_for('static', filename='img/ayuda.png') }}" alt="Ayuda"></a>
+            <a href="#ajustes"><img src="{{ url_for('static', filename='img/ajustes.png') }}" alt="Ajustes"></a>
+        </div>
+    </header>
+
+    <main>
+        {% block contenido %}{% endblock %}
+    </main>
+
+    {% for m in modales %}
+    <div class="modal" id="{{ m.clave }}">
+        <a class="fondo" href="#" aria-label="Cerrar"></a>
+        <div class="modal-caja">
+            <h2>{{ m.titulo }}</h2>
+            <p>{{ m.texto }}</p>
+            <a href="#">Cerrar</a>
+        </div>
+    </div>
+    {% endfor %}
+
+</body>
+
+</html>

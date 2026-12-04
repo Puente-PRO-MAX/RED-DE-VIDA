@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio - Red de Vida{% endblock %}
+
+{% block contenido %}
+<form class="buscador" action="{{ url_for('index') }}" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar..." aria-label="Buscar">
+    <button type="submit" aria-label="Buscar">
+        <img src="{{ url_for('static', filename='img/buscar.png') }}" alt="">
+    </button>
+</form>
+
+<div class="rejilla-inicio">
+    {% for s in secciones %}
+    <div class="seccion">
+        <a class="boton-verde" href="{{ url_for(s.endpoint) }}">{{ s.nombre }}</a>
+        <p>{{ s.descripcion }}</p>
+    </div>
+    {% endfor %}
+
+    {% for c in canciones %}
+    <div class="seccion">
+        <a class="boton-verde oscuro" href="{{ url_for('musica') }}">{{ c.titulo }} - {{ c.artista }}</a>
+        <p>Canción recomendada en Música.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if q and not secciones and not canciones %}
+<div class="seccion">
+    <p>No encontramos resultados para “{{ q }}”.</p>
+</div>
+{% endif %}
+{% endblock %}

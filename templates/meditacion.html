@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Meditación - Red de Vida{% endblock %}
+
+{% block contenido %}
+<h1 class="pagina">Objetivos</h1>
+<div class="obj-lista">
+    <div class="obj principal">{{ principal }}</div>
+    {% for o in objetivos %}
+    <input type="checkbox" id="{{ o.codigo }}" class="chk" {% if o.marcado %}checked{% endif %}>
+    <button type="submit" form="form-{{ o.codigo }}" id="obj-{{ o.codigo }}" class="obj">{{ o.texto }}</button>
+    {% endfor %}
+</div>
+
+{# Un formulario por objetivo; el botón lo envía con el atributo form="..." #}
+{% for o in objetivos %}
+<form id="form-{{ o.codigo }}" method="post" action="{{ url_for('marcar_objetivo', codigo=o.codigo) }}"></form>
+{% endfor %}
+
+<p class="nota">{{ nota }}</p>
+{% endblock %}

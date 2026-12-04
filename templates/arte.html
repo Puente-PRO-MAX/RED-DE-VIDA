@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Arte - Red de Vida{% endblock %}
+
+{% block contenido %}
+<div class="arte-intro">{{ intro }}</div>
+<p class="arte-sub">{{ sub }}</p>
+<div class="rejilla-arte">
+    {% for f in formas %}
+    <div><span class="etiqueta">{{ f.nombre }}</span>
+        <div class="desc">{{ f.descripcion }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

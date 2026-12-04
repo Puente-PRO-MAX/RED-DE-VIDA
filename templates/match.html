@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Match - Red de Vida{% endblock %}
+
+{% block contenido %}
+<h1 class="pagina">Match con acompañante</h1>
+<div class="match-caja">{{ mensaje }}</div>
+<a class="volver" href="{{ url_for('index') }}">Volver al inicio</a>
+{% endblock %}
