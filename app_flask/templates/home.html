@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Red de Vida</title>
+</head>
+<body>
+    {% if usuario %}
+        <h1>Hola, {{ usuario }}</h1>
+        <a href="{{ url_for('logout') }}">Cerrar sesion</a>
+    {% else %}
+        <h1>Red de Vida</h1>
+        <a href="{{ url_for('login') }}">Iniciar sesion</a> |
+        <a href="{{ url_for('register') }}">Registrate</a>
+    {% endif %}
+</body>
+</html>
