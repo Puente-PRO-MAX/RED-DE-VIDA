@@ -43,32 +43,6 @@ footer {
   size: 1px;
 }
 
-.hero-text p {
-  font-size: 30px;
-  margin: 0;
-}
 
 
-.hero-text  {
-  display: flex;
-  flex-direction: column;
 
-}
-
-hero-text h1 {
-  font-size: 40px;
-  margin: 0;
-  
-}
-
-.redevida{
-  font-size: 10px;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.redevida p{
-  font-size: 34px;
-  margin: 0;
-}
