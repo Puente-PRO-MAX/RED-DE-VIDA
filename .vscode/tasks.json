@@ -24,8 +24,8 @@
                 ],
                 "background": {
                     "activeOnStart": true,
-                    "beginsPattern": "^Red de Vida SQLite listo en",
-                    "endsPattern": "^Servidor detenido$"
+                    "beginsPattern": "^.*Running on http://127\\.0\\.0\\.1:5500",
+                    "endsPattern": "^.*KeyboardInterrupt"
                 }
             }
         }

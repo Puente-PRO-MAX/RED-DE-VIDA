@@ -1,3 +1,4 @@
+//esquema del SQLite para la base de datos de la aplicación RED DE VIDA
 CREATE TABLE IF NOT EXISTS checkins (
     day TEXT PRIMARY KEY NOT NULL,
     mood TEXT NOT NULL CHECK (mood IN ('agotado', 'bajon', 'neutral', 'bien', 'feliz', 'ansioso')),

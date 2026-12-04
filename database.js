@@ -53,13 +53,23 @@
   }
 
   async function request(path, options = {}) {
-    const response = await fetch(path, {
-      ...options,
-      headers: {
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
-        ...options.headers,
-      },
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        ...options,
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...options.headers,
+        },
+      });
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error(
+          "No se pudo conectar con Flask. Iniciá el sitio con F5 y comprobá la configuración de MySQL."
+        );
+      }
+      throw error;
+    }
 
     let result;
     try {
