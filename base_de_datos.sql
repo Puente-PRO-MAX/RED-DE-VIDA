@@ -92,6 +92,16 @@ CREATE TABLE IF NOT EXISTS objetivos_usuario (
     CONSTRAINT fk_ou_objetivo FOREIGN KEY (objetivo_id) REFERENCES objetivos (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ---------- Check-in diario ----------
+CREATE TABLE IF NOT EXISTS checkins (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    animo      VARCHAR(20) NOT NULL,
+    creado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_checkin_usuario (usuario_id),
+    CONSTRAINT fk_checkin_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- =====================================================
 --  Datos iniciales
 -- =====================================================
