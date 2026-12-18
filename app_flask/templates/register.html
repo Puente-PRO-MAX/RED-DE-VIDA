@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Registro</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='register.css') }}">
+    <link rel="stylesheet" href="/register.css">
 </head>
 <body>
     <h1>Registrate</h1>
@@ -12,7 +12,7 @@
         <p>{{ error }}</p>
     {% endif %}
 
-    <form method="POST" action="{{ url_for('register') }}">
+    <form method="POST" action="/register">
         <input type="text" name="nombre" placeholder="Nombre o apodo" required><br><br>
         <input type="email" name="correo" placeholder="Correo" required><br><br>
         <input type="password" name="password" placeholder="Contraseña" required><br><br>
@@ -20,6 +20,6 @@
     </form>
 
     <br>
-    <a href="{{ url_for('login') }}">Iniciar sesion</a>
+    <a href="/login">Iniciar sesion</a>
 </body>
 </html>
