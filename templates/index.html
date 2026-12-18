@@ -2,6 +2,7 @@
 {% block titulo %}Inicio - Red de Vida{% endblock %}
 
 {% block contenido %}
+
 <form class="buscador" action="{{ url_for('index') }}" method="get" role="search">
     <input type="search" name="q" value="{{ q }}" placeholder="Buscar..." aria-label="Buscar">
     <button type="submit" aria-label="Buscar">
@@ -23,6 +24,13 @@
         <p>Canción recomendada en Música.</p>
     </div>
     {% endfor %}
+
+    <div class="seccion">
+    <a class="boton-verde" href="/checkin">
+        ¿Cómo te sentís hoy?
+    </a>
+    <p>Registrá cómo te sentís hoy.</p>
+    </div>
 </div>
 
 {% if q and not secciones and not canciones %}

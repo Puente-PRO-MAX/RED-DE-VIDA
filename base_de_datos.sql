@@ -110,7 +110,8 @@ INSERT IGNORE INTO menu (endpoint, texto, orden) VALUES
  ('musica',     'Música',     2),
  ('arte',       'Arte',       3),
  ('meditacion', 'Meditación', 4),
- ('match',      'Match',      5);
+ ('match',      'Match',      5),
+ ('checkin', 'Check-in',      6);
 
 INSERT IGNORE INTO modales (clave, titulo, texto) VALUES
  ('ayuda',   'Ayuda',   'Elegí una opción del inicio para escuchar música, ver formas de expresión, meditar o conectar con un acompañante.'),
