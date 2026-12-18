@@ -129,7 +129,19 @@ def match():
     t = textos("match_mensaje")
     return render_template("match.html", mensaje=t.get("match_mensaje", ""))
 
-
+@app.route("/checkin", methods=["GET", "POST"])
+def checkin():
+    if request.method == "POST":
+        animo = request.form.get("animo")
+        if animo:
+            uid = usuario_actual(crear=True)
+            db.ejecutar(
+                "INSERT INTO checkins (usuario_id, animo) VALUES (%s, %s)",
+                (uid, animo),
+            )
+            return redirect(url_for("index"))
+    return render_template("checkin.html")
+    
 # ---------------------------------------------------------------
 #  Acciones: lo que se guarda al hacer clic (formularios, sin JavaScript)
 # ---------------------------------------------------------------
