@@ -92,6 +92,16 @@ CREATE TABLE IF NOT EXISTS objetivos_usuario (
     CONSTRAINT fk_ou_objetivo FOREIGN KEY (objetivo_id) REFERENCES objetivos (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ---------- Check-in diario ----------
+CREATE TABLE IF NOT EXISTS checkins (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    animo      VARCHAR(20) NOT NULL,
+    creado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_checkin_usuario (usuario_id),
+    CONSTRAINT fk_checkin_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- =====================================================
 --  Datos iniciales
 -- =====================================================
@@ -100,7 +110,8 @@ INSERT IGNORE INTO menu (endpoint, texto, orden) VALUES
  ('musica',     'Música',     2),
  ('arte',       'Arte',       3),
  ('meditacion', 'Meditación', 4),
- ('match',      'Match',      5);
+ ('match',      'Match',      5),
+ ('checkin', 'Check-in',      6);
 
 INSERT IGNORE INTO modales (clave, titulo, texto) VALUES
  ('ayuda',   'Ayuda',   'Elegí una opción del inicio para escuchar música, ver formas de expresión, meditar o conectar con un acompañante.'),

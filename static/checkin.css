@@ -1,0 +1,82 @@
+body {
+  font-family: Georgia, serif;
+}
+
+main {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+    background-color: #5a9a32;
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+
+section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+label {
+    width: 45%;
+    box-sizing: border-box;
+    text-align: center;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #e7eee5;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.emoji {
+  display: block;
+  font-size: 55px;
+}
+
+button {
+  display: block;
+  width: 60%;
+  margin: 30px auto;
+  padding: 15px;
+  font-size: 20px;
+  background-color: #8fb56a;
+  border: none;
+}
+
+@media (max-width: 400px) {
+    main {
+        padding: 10px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    label {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .emoji {
+        font-size: 40px;
+    }
+
+    button {
+        width: 100%;
+    }
+}
+
+input:checked + .emoji {
+    background-color: #b8d8a8;
+    border-radius: 10px;
+}
+
+input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
